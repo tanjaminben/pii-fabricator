@@ -1,5 +1,6 @@
 /** Settings and honest field descriptions for the US contact generator. No Faker import. */
 import { isSafeColumnName } from './generate.js';
+import { CARD_TEST_SOURCES } from './catalog.js';
 import type { FieldType } from './types.js';
 export { isSafeColumnName };
 export const CONTACT_RULES_VERSION = '1.4.0';
@@ -87,7 +88,7 @@ const IANA: FieldSource = { label: 'IANA example domains', url: 'https://www.ian
 const RFC2606: FieldSource = { label: 'RFC 2606', url: 'https://www.rfc-editor.org/rfc/rfc2606' };
 const NANPA: FieldSource = { label: 'NANPA 555 numbers', url: 'https://www.nanpa.com/numbering/555-line-numbers' };
 const GEONAMES: FieldSource = { label: 'GeoNames postal codes (CC BY 4.0)', url: 'https://www.geonames.org/' };
-const PLACE_CAVEAT = 'Real place. On its own it fits thousands of people, but next to a name, street and birth date it can narrow to one. City names come from GeoNames and may differ from USPS’s preferred name.';
+const PLACE_CAVEAT = 'This place exists. A name, street and birth date can narrow the match to a real person. City names come from GeoNames and may differ from USPS’s preferred name.';
 const POINT_CAVEAT = 'A point can land on a real home or business. Don’t present a point next to a name as where that person lives.';
 const NAME_CAVEAT = 'Any name can belong to someone. Don’t present a name with real-looking details, like a city and an illness, as a real record.';
 const info = (type: ContactType, label: string, description: string, basis: ContactFieldInfo['basis'], level: AssuranceLevel, how: string, why: string, caveat: string, sources: FieldSource[] = []): ContactFieldInfo =>
@@ -99,8 +100,8 @@ export const CONTACT_FIELDS: ReadonlyArray<ContactFieldInfo> = [
         'A last name from Faker’s US English lists.', 'Names look real on purpose, so forms and layouts behave normally. No real records are used.', NAME_CAVEAT, [NAMES]),
     info('fullName', 'Full name', 'The same contact’s first and last names combined.', 'generated', 'realistic',
         'The row’s first and last name joined.', 'Names look real on purpose, so forms and layouts behave normally. No real records are used.', NAME_CAVEAT, [NAMES]),
-    info('email', 'Email', 'An ASCII email based on the contact’s name with a row suffix, unique within the sample, using example.com, example.net or example.org.', 'reserved', 'standard-reserved',
-        'The contact’s name and row number at example.com, example.net or example.org.', 'These three domains are reserved for documentation, so nobody can register them and mail is never delivered to a real inbox.', 'The part before the @ can still match a real person’s name.', [IANA, RFC2606]),
+    info('email', 'Email', 'An ASCII email based on the contact’s name with a row suffix, reused for repeated contacts, using example.com, example.net or example.org.', 'reserved', 'standard-reserved',
+        'The contact’s name and row number at example.com, example.net or example.org.', 'IANA reserves these three domains for examples. Keep outgoing email turned off during tests.', 'The part before the @ can still match a real person’s name.', [IANA, RFC2606]),
     info('phone', 'US phone', 'A US-based phone number using a reviewed area code and the fictional 555-0100–0199 range.', 'reserved', 'authority-reserved',
         'A real US area code plus a line from 555-0100 to 555-0199.', 'NANPA, which runs US phone numbering, sets these 100 lines aside for fictional use in films, TV and ads.', 'This is NANPA policy, rechecked when sources are reviewed. Area codes were last reviewed October 19, 2026.', [NANPA, { label: 'NANPA area codes', url: 'https://www.nanpa.com/reports/npa-reports' }]),
     info('contactId', 'Contact ID', 'A generated ID that is unique within your sample.', 'generated', 'obviously-fake',
@@ -124,7 +125,7 @@ export const CONTACT_FIELDS: ReadonlyArray<ContactFieldInfo> = [
     info('ssn', 'US SSN test value', 'An SSN-shaped test value with group 00 or serial 0000, which the SSA never issues.', 'catalog', 'authority-reserved',
         'Shaped like an SSN, with 00 in the middle or 0000 at the end, like 223-81-0000.', 'The Social Security Administration never issues group 00 or serial 0000. The first three digits stay below 900, away from the 9XX range the IRS uses for real taxpayer IDs (ITINs).', 'It passes a format check. A validator that knows SSA rules will reject it, which is the point.', [{ label: 'SSA randomization FAQ', url: 'https://www.ssa.gov/employer/randomizationfaqs.html' }, { label: 'IRS ITIN', url: 'https://www.irs.gov/individuals/individual-taxpayer-identification-number' }]),
     info('creditCard', 'Credit card test number', 'A card number from the catalog’s published payment-testing list.', 'test-designated', 'test-designated',
-        'A card number payment companies publish for testing, like 4242 4242 4242 4242.', 'Processors publish these numbers for test mode. They pass the card checksum so checkout forms accept them.', 'Use them in test mode only. They are fake because they are published as test cards, not because they are impossible.', [{ label: 'Stripe test cards', url: 'https://docs.stripe.com/testing' }]),
+        'A card number payment companies publish for testing, like 4242 4242 4242 4242.', 'Processors publish these numbers for test mode. They pass the card checksum. Each processor decides which numbers its sandbox accepts.', 'Use them in test mode only. They are fake because they are published as test cards, not because they are impossible.', [...CARD_TEST_SOURCES]),
     info('streetAddress', 'Example street address', 'An obvious example address, such as 1 Example Way.', 'catalog', 'obviously-fake',
         'A row number on Example Way, St, Ave, Rd or Blvd.', 'No street addresses are reserved, so the street is called Example.', 'Street line only. There is no city, state or ZIP, and some towns may have an Example Street.'),
     info('freeText', 'Obvious test text', 'A numbered TEST_Text placeholder.', 'catalog', 'obviously-fake',
@@ -144,8 +145,8 @@ export const CONTACT_FIELDS: ReadonlyArray<ContactFieldInfo> = [
     info('birthDate', 'Date of birth', 'A date that makes the person 18 to 85 on the reference date.', 'generated', 'realistic',
         'A date (YYYY-MM-DD) that makes the person 18 to 85 years old on the reference date.', 'Picked at random, not from records.', 'Birth date, ZIP and sex together are enough to single out most Americans. Avoid sharing a real-looking birth date next to a real ZIP and a realistic name.', [{ label: 'Sweeney, Simple Demographics (2000)', url: 'https://dataprivacylab.org/projects/identifiability/paper1.pdf' }]),
     info('signupDate', 'Signup date', 'A date in the three years before the reference date.', 'generated', 'made-up-value',
-        'A date (YYYY-MM-DD) in the three years before the reference date.', 'Picked by a simple rule, not from records. Later dates in the same row, and in linked tables, come after it.', 'Dates count back from the reference date, so the same seed and reference date give the same dates.'),
-    info('activityDate', 'Activity date', 'An order or visit date after the row’s signup date.', 'generated', 'made-up-value',
+        'A date (YYYY-MM-DD) in the three years before the reference date.', 'Picked by a simple rule, not from records. Activity and conversion dates fall on or after it, including in linked tables.', 'Dates count back from the reference date, so the same seed and reference date give the same dates.'),
+    info('activityDate', 'Activity date', 'An order or visit date on or after the row’s signup date.', 'generated', 'made-up-value',
         'A date (YYYY-MM-DD) between the row’s signup date and the reference date. Use it for order, visit or last-login dates.', 'Picked by a simple rule, not from records. It never comes before the signup date.', 'Dates count back from the reference date, so the same seed and reference date give the same dates.'),
     info('leadSource', 'Lead source', 'Where the lead came from: Website, Referral, Event, Paid search, Email or Partner.', 'generated', 'made-up-value',
         'One of Website, Referral, Event, Paid search, Email or Partner.', 'Picked from a fixed list, not from records.', 'The mix is made up. Don’t read it as a real conversion rate.'),
@@ -155,7 +156,7 @@ export const CONTACT_FIELDS: ReadonlyArray<ContactFieldInfo> = [
         'One of New, Working, Qualified, Unqualified or Converted, matching the row’s lifecycle stage.', 'Picked by a simple rule, not from records.', 'The mix is made up. Don’t read it as a real funnel.'),
     info('converted', 'Converted', 'Yes for customers, otherwise No.', 'generated', 'made-up-value',
         'Yes when the lifecycle stage is Customer, otherwise No.', 'Follows the row’s lifecycle stage.', 'The mix is made up. Don’t read it as a real conversion rate.'),
-    info('conversionDate', 'Conversion date', 'Blank unless converted; then a date after signup.', 'generated', 'made-up-value',
+    info('conversionDate', 'Conversion date', 'Blank unless converted; then a date on or after signup.', 'generated', 'made-up-value',
         'Blank unless the row converted. Then a date (YYYY-MM-DD) between signup and the reference date.', 'Follows the row’s stage and signup date.', 'Blank cells are intentional for rows that didn’t convert.'),
     info('amount', 'Amount (USD)', 'A US dollar amount from 5.00 to 25,000.00.', 'generated', 'made-up-value',
         'A dollar amount from 5.00 to 25,000.00 with two decimals, mostly small. Use it for order totals or deal sizes.', 'Picked by a simple rule, not from records.', 'Amounts are made up. Totals across rows mean nothing.'),
@@ -179,18 +180,18 @@ export function fieldLevel(type: ContactType, settings?: Pick<ContactSettings, '
     return 'obviously-fake';
 }
 export const CONTACT_SCENARIOS: ReadonlyArray<{ id: ContactScenario; label: string; description: string; needs: readonly ContactType[]; needsLabel: string }> = [
-    { id: 'everyday', label: 'Complete', description: 'Every field is filled in.', needs: [], needsLabel: '' },
+    { id: 'everyday', label: 'Standard', description: 'Use the usual rules for each field. Only converted leads have a conversion date.', needs: [], needsLabel: '' },
     { id: 'name-variations', label: 'Tricky names', description: 'Names with accents, apostrophes, hyphens and long spellings.', needs: ['firstName', 'lastName', 'fullName', 'email'], needsLabel: 'a name or email field' },
     { id: 'missing-phone', label: 'Some phones blank', description: 'Every fifth phone is empty.', needs: ['phone'], needsLabel: 'a phone field' },
     { id: 'missing-email', label: 'Some emails blank', description: 'Every fifth email is empty.', needs: ['email'], needsLabel: 'an email field' },
-    { id: 'repeat-people', label: 'Repeat people', description: 'Every tenth row repeats an earlier person’s name, email and phone.', needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'], needsLabel: 'a name, email or phone field' },
+    { id: 'repeat-people', label: 'Repeat people', description: 'Every tenth row repeats contact details only (name, email and phone). Birth dates, IDs and SSN test values can differ.', needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'], needsLabel: 'a name, email or phone field' },
     { id: 'messy-typing', label: 'Messy typing', description: 'Every third row has extra spaces, odd capitals and mixed phone formats.', needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'], needsLabel: 'a name, email or phone field' },
 ];
 const field = (name: string, type: ContactType): ContactField => ({ id: name, name, type });
 export const CONTACT_PRESETS: ReadonlyArray<{ id: string; label: string; audience: string; description: string; fields: ContactField[]; related?: RelatedTable }> = [
     { id: 'us-contacts', label: 'Contacts', audience: 'demos, sign-up forms and CSV imports', description: 'Names, emails and phone numbers.', fields: [field('first_name', 'firstName'), field('last_name', 'lastName'), field('email', 'email'), field('phone', 'phone')] },
     { id: 'customer-accounts', label: 'Customer accounts', audience: 'CRM, support and account screens', description: 'Accounts with a name, email, phone, full address and signup date.', fields: [field('account_id', 'accountId'), field('full_name', 'fullName'), field('email', 'email'), field('phone', 'phone'), field('street_address', 'streetAddress'), field('city', 'city'), field('state', 'state'), field('zip', 'zip'), field('signup_date', 'signupDate')] },
-    { id: 'online-orders', label: 'Customers and orders', audience: 'checkout, payments and order history', description: 'Customers with a linked orders table. Order dates come after each customer’s signup.', fields: [field('customer_id', 'opaqueId'), field('full_name', 'fullName'), field('email', 'email'), field('shipping_street', 'streetAddress'), field('city', 'city'), field('state', 'state'), field('zip', 'zip'), field('signup_date', 'signupDate')],
+    { id: 'online-orders', label: 'Customers and orders', audience: 'checkout, payments and order history', description: 'Customers with a linked orders table. Order dates come on or after each customer’s signup.', fields: [field('customer_id', 'opaqueId'), field('full_name', 'fullName'), field('email', 'email'), field('shipping_street', 'streetAddress'), field('city', 'city'), field('state', 'state'), field('zip', 'zip'), field('signup_date', 'signupDate')],
         related: { name: 'orders', maxPerParent: 4, fields: [field('order_id', 'opaqueId'), field('order_date', 'activityDate'), field('order_total', 'amount'), field('order_status', 'orderStatus'), field('card_number', 'creditCard')] } },
     { id: 'sales-leads', label: 'Sales leads', audience: 'CRM, marketing automation and sales reports', description: 'Leads with a source, stage, status and conversion, kept consistent, plus linked activities.', fields: [field('lead_id', 'opaqueId'), field('first_name', 'firstName'), field('last_name', 'lastName'), field('work_email', 'email'), field('phone', 'phone'), field('lead_source', 'leadSource'), field('lifecycle_stage', 'lifecycleStage'), field('lead_status', 'leadStatus'), field('created_date', 'signupDate'), field('converted', 'converted'), field('conversion_date', 'conversionDate'), field('deal_amount', 'amount')],
         related: { name: 'activities', maxPerParent: 3, fields: [field('activity_id', 'opaqueId'), field('activity_date', 'activityDate'), field('notes', 'freeText')] } },
@@ -199,7 +200,7 @@ export const CONTACT_PRESETS: ReadonlyArray<{ id: string; label: string; audienc
         related: { name: 'visits', maxPerParent: 3, fields: [field('visit_id', 'opaqueId'), field('visit_date', 'activityDate'), field('notes', 'freeText')] } },
     { id: 'network-logs', label: 'Website and network logs', audience: 'IT, security and log tools', description: 'Events with host names, IP addresses and visitor IDs.', fields: [field('event_id', 'opaqueId'), field('visitor_id', 'opaqueId'), field('host', 'domain'), field('ipv4', 'ipv4'), field('ipv6', 'ipv6'), field('page_url', 'marketingUrl'), field('event_date', 'activityDate')] },
     { id: 'marketing-attribution', label: 'Marketing attribution', audience: 'campaign and analytics tools', description: 'Test event IDs, campaign links and hashed match keys.', fields: [field('event_id', 'opaqueId'), field('cookie_id', 'opaqueId'), field('campaign_id', 'opaqueId'), field('landing_page_url', 'marketingUrl'), field('email_sha256', 'sha256Email'), field('phone_sha256', 'sha256Phone')] },
-    { id: 'hashed-audience', label: 'Hashed audience', audience: 'ad audience uploads', description: 'Test audience IDs with hashed email and phone values.', fields: [field('audience_member_id', 'opaqueId'), field('email_sha256', 'sha256Email'), field('phone_sha256', 'sha256Phone'), field('campaign_id', 'opaqueId')] },
+    { id: 'hashed-audience', label: 'Hashed audience', audience: 'audience format tests in a sandbox', description: 'Test audience IDs with hashed email and phone values.', fields: [field('audience_member_id', 'opaqueId'), field('email_sha256', 'sha256Email'), field('phone_sha256', 'sha256Phone'), field('campaign_id', 'opaqueId')] },
 ];
 /** A preset's linked table, copied, or undefined. */
 export function presetRelated(id: string): RelatedTable | undefined {

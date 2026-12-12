@@ -24,6 +24,13 @@ const RFC2606_DOMAINS = ["example.com", "example.net", "example.org"];
 const RFC2606_TLDS = ["test", "example", "invalid", "localhost"];
 const RFC5737_BLOCKS = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"];
 const RFC3849_BLOCKS = ["2001:db8::/32"];
+// Keep the serialized citation stable for previously issued CLI records.
+// The browser uses these primary sources, including 4111… from Braintree and Authorize.net.
+export const CARD_TEST_SOURCES = [
+    { label: 'Stripe test cards', url: 'https://docs.stripe.com/testing' },
+    { label: 'Braintree test cards', url: 'https://developer.paypal.com/braintree/docs/guides/credit-cards/testing-go-live/node/' },
+    { label: 'Authorize.net test cards', url: 'https://developer.authorize.net/hello_world/testing_guide.html' },
+];
 /** Payment-processor / sandbox test PANs (all Luhn-valid by design). */
 const CARD_TEST_NUMBERS = [
     "4242424242424242", // Visa (widely used sandbox)

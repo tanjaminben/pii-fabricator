@@ -1,6 +1,8 @@
 name: Action check
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,10 @@ jobs:
           package-manager-cache: false
       - name: Verify source snapshot
         run: node scripts/verify-snapshot.mjs
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Check types and run unit tests
+        run: npm run typecheck && npm test
       - name: Check the CLI contract
         run: node scripts/test-cli.mjs
       - name: Check the Action contract

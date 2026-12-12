@@ -1,25 +1,25 @@
-# Test Data Generator
+# PII Fabricator
 
-Generate realistic sample contacts for demos, forms, and QA without importing customer records.
+Generate realistic sample contacts for demos, forms, and QA without personal information. A generated name can match a real person.
 
 <p>
-<a href="https://ben-tan.com/tools/test-data-generator/"><img src="docs/images/buttons/test-data-generator.svg" height="50" alt="Try the tool"></a>&nbsp; 
+<a href="https://ben-tan.com/tools/pii-fabricator/"><strong>Try PII Fabricator</strong></a>&nbsp;
 <a href="LICENSE"><img src="docs/images/buttons/mit-license.svg" height="50" alt="MIT license"></a>&nbsp; 
 <a href="https://ko-fi.com/itsbent"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/buttons/kofi-static.svg"><img src="docs/images/buttons/kofi.svg" height="50" alt="Throw money at me"></picture></a>&nbsp; 
 </p>
 
-[![test-data-generator illustrated repository banner.](docs/images/banner.png)](docs/images/banner.png)
+[![PII Fabricator with a generated sample of four contacts](docs/images/pii-fabricator.png)](https://ben-tan.com/tools/pii-fabricator/)
 
-*[Open at ben-tan.com](https://ben-tan.com/tools/test-data-generator/).*
+This repository contains the generator, CLI and verification Action. The hosted interface lives in the portfolio website. The package, CLI and setup format retain the name `safeseed` for compatibility.
 
 ## What it does
 
 - Pick a preset for your audience: contacts, customer accounts, customers and orders, sales leads, employee records, map points, website and network logs, marketing attribution, or hashed audiences. Then add, rename or remove fields.
-- Add a linked table, like orders, visits or activities. Each linked row points back to a main row by its ID, and its dates come after that row's signup date. Each table downloads as its own CSV.
+- Add a linked table, like orders, visits or activities. Each linked row points back to a main row by its ID, and its dates come on or after that row's signup date. Each table downloads as its own CSV.
 - Mark names as fake to add `-Test` to every last name, like `Maria Ramos-Test`. Names then read as test data on sight, at the cost of looking less real.
 - Use real US cities, states and ZIP codes so dropdowns, ZIP checks and maps work, with map points near each ZIP and a GeoJSON download.
 - Add signup, activity, conversion and birth dates counted back from a reference date, plus lead source, lifecycle stage, lead status, amounts and order status, kept consistent within each row.
-- Pick a scenario: complete records, tricky names, some phones blank, some emails blank, repeat people, or messy typing.
+- Pick a scenario: standard values, tricky names, some phones blank, some emails blank, repeat people, or messy typing. Repeated rows share contact details. Birth dates, identifiers and SSN test values may differ. Only converted leads have a conversion date.
 - See the sample in the page as you change settings. Each column name explains how fake its values are, why, and the source. Download a CSV when it looks right.
 - Reuse a setup and keep retained values stable when selecting, renaming, or reordering columns.
 
@@ -39,7 +39,7 @@ Every field gets one of seven labels: five levels of fakeness, strongest first, 
 | Real place, not a person | Real cities, states and ZIP codes, so forms and maps work. Most are shared by many people, but together with a name, street and birth date they can narrow to one person. | none |
 | Made-up business value | Dates, amounts and statuses come from simple rules, not records. They are not personal on their own. | none |
 
-| Field | Level | Why it's fake | Source |
+| Field | Level | How it’s generated | Source |
 |---|---|---|---|
 | Email | 1 | Uses example.com, example.net or example.org, which are reserved for documentation. The part before the @ can still match a real name. | [IANA](https://www.iana.org/help/example-domains), [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) |
 | Domain | 1 | Ends in `.invalid`, which can never become a real top-level domain. | [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) |
@@ -49,7 +49,7 @@ Every field gets one of seven labels: five levels of fakeness, strongest first, 
 | US phone | 2 | A real area code plus 555-0100 to 555-0199, which NANPA sets aside for fictional use. Area codes reviewed October 19, 2026. | [NANPA](https://www.nanpa.com/numbering/555-line-numbers) |
 | Hashed phone | 2 (input) | SHA-256 of one of 100 fictional 555-01xx numbers. Same limits as the hashed email. | [NANPA](https://www.nanpa.com/numbering/555-line-numbers) |
 | US SSN test value | 2 | Group 00 or serial 0000, which the SSA never issues. Areas stay below 900, away from the IRS ITIN range (9XX), which holds real taxpayer IDs. It passes a format check; a validator that knows SSA rules rejects it. | [SSA FAQ](https://www.ssa.gov/employer/randomizationfaqs.html), [IRS ITIN](https://www.irs.gov/individuals/individual-taxpayer-identification-number) |
-| Credit card test number | 3 | Card numbers payment processors publish for test mode. They pass the checksum; the test designation, not impossibility, makes them fake. | [Stripe test cards](https://docs.stripe.com/testing) |
+| Credit card test number | 3 | Card numbers payment processors publish for test mode. They pass the checksum; the test designation, not impossibility, makes them fake. | [Stripe test cards](https://docs.stripe.com/testing), [Braintree](https://developer.paypal.com/braintree/docs/guides/credit-cards/testing-go-live/node/), [Authorize.net](https://developer.authorize.net/hello_world/testing_guide.html) |
 | Contact, account and business IDs | 4 | No range is reserved for IDs, so they carry `CONTACT_` or `TEST_` labels and row numbers. | Tool convention |
 | Marketing URL | 4 | `https://campaign.example.com/landing` with `TEST_` campaign tags. | [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) |
 | Example street address | 4 | A row number on Example Way, St, Ave, Rd or Blvd. Street line only. | Tool convention |
@@ -115,7 +115,7 @@ For a published `v0.4.1` tag, add these steps to a job with `contents: read`:
 - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     persist-credentials: false
-- uses: tanjaminben/test-data-generator@v0.4.1
+- uses: tanjaminben/pii-fabricator@v0.4.1
   with:
     data: examples/customers.csv
     record: examples/customers.record.json

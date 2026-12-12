@@ -1,4 +1,4 @@
-name: "Test Data Generator Verify"
+name: "PII Fabricator Verify"
 description: "Fail CI unless the entire CSV still matches its generator run record and every declared value remains in range."
 author: "Ben Tan"
 branding:
