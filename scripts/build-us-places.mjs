@@ -2,11 +2,9 @@
 // Usage: node scripts/build-us-places.mjs path/to/US.txt
 // Keeps the 50 states and DC, rows whose coordinates GeoNames marks as matched (accuracy 4),
 // and one row per ZIP. Coordinates are ZIP-area centroids rounded to 3 decimals.
-// ZIPs that belong to one organization or hold only PO boxes are left out (review, 2026-12-08:
-// a realistic name next to 20515, the House of Representatives, reads as a staff record):
-// GeoNames gives those ZIPs their town's center, so any ZIP sharing exact coordinates with
-// another is dropped, and so are DC's federal-agency ZIPs (above 20039) and a short list of
-// known single-organization ZIPs that have their own coordinates.
+// Excludes PO-box and single-organization ZIPs: GeoNames assigns those ZIPs their
+// town's center, so any ZIP sharing exact coordinates with another is dropped, along
+// with DC federal-agency ZIPs above 20039 and known single-organization ZIPs.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
@@ -25,7 +23,7 @@ for (const line of raw.split('\n')) {
   seen.add(zip);
   rows.push([zip, city, state, la.toFixed(3), lo.toFixed(3)]);
 }
-// Found by the post-deploy check (2026-12-09): 15260 (University of Pittsburgh), 44101 and 46206 (PO boxes).
+// Known single-organization or dedicated PO-box ZIPs with distinct coordinates.
 const SINGLE_ORGANIZATION = new Set(['00501', '00544', '12345', '15260', '20500', '20505', '20510', '20515', '44101', '46206', '72716']);
 const atPoint = new Map();
 for (const r of rows) atPoint.set(`${r[3]},${r[4]}`, (atPoint.get(`${r[3]},${r[4]}`) || 0) + 1);

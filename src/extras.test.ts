@@ -19,7 +19,7 @@ describe('place table', () => {
         expect(US_PLACES_SOURCE.rows).toBeGreaterThan(30000);
         expect(placeByZip('94107')?.state).toBe('CA');
     });
-    it('leaves out single-organization and PO-box ZIPs (review, 2026-12-08)', () => {
+    it('leaves out single-organization and PO-box ZIPs', () => {
         for (const zip of ['00501', '12345', '20500', '20505', '20515', '72716']) expect(placeByZip(zip)).toBeUndefined();
     });
     it('keeps map points within 2 km of the ZIP center', () => {
@@ -191,7 +191,7 @@ describe('linked tables', () => {
     });
 });
 
-describe('review fixes 2026-12-08', () => {
+describe('GeoJSON attribution and column-name character guards', () => {
     it('credits GeoNames inside the GeoJSON download', () => {
         const d = generateContacts({ fields: [f('zip', 'zip'), f('lat', 'latitude'), f('lon', 'longitude')], rows: 3, seed: 1, scenario: 'everyday' });
         const geo = JSON.parse(contactGeoJson(d));
@@ -199,6 +199,8 @@ describe('review fixes 2026-12-08', () => {
         expect(geo.source.url).toBe('https://www.geonames.org/');
     });
     it('refuses invisible and direction-changing characters in column names', () => {
-        for (const name of ['ssn‮', 'e​mail', '﻿name']) expect(() => assertContactSettings({ fields: [f(name, 'email')], rows: 1, seed: 1, scenario: 'everyday' })).toThrow();
+        for (const name of ['ssn\u202e', 'e\u200bmail', '\ufeffname']) {
+            expect(() => assertContactSettings({ fields: [f(name, 'email')], rows: 1, seed: 1, scenario: 'everyday' })).toThrow();
+        }
     });
 });

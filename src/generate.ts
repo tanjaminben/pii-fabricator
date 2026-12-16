@@ -6,7 +6,13 @@
  * tokens. Output is a function of (schema, seed), so a generated dataset is a
  * committable, reviewable fixture.
  */
-import { CATALOG, CATALOG_VERSION, getEntry } from "./catalog.js";
+import {
+  CARD_TEST_NUMBERS,
+  CATALOG,
+  CATALOG_VERSION,
+  RFC2606_DOMAINS,
+  getEntry,
+} from "./catalog.js";
 import type { FieldType } from "./types.js";
 import { mulberry32, pick, intBetween } from "./rng.js";
 
@@ -41,35 +47,19 @@ export interface GeneratedDataset {
   catalogVersion: string;
 }
 
-const EMAIL_DOMAINS = ["example.com", "example.net", "example.org"] as const;
 const IPV4_BLOCKS = [
   [192, 0, 2],
   [198, 51, 100],
   [203, 0, 113],
 ] as const;
-// Which never-issued SSN component to force on a row: group "00" or serial "0000".
-// Both are structurally excluded by the SSA's own issuance rules AND absent from the
-// IRS ITIN format, so they are never-issued under both schemes. Areas are drawn from
-// 001-899 (skipping 666), which keeps every generated value entirely outside the
-// 9XX ITIN space — robust even if the IRS expands its ITIN group ranges again.
+// Force group "00" or serial "0000" (never issued by the SSA or used in IRS ITINs)
+// while keeping areas in 001-899 (skipping 666), outside the 9XX ITIN namespace.
 const SSN_NEVER_ISSUED_MARKERS = ["group", "serial"] as const;
 const STREET_SUFFIX = ["Way", "St", "Ave", "Rd", "Blvd"] as const;
-const CARD_TEST_NUMBERS = [
-  "4242424242424242",
-  "4111111111111111",
-  "4000056655665556",
-  "5555555555554444",
-  "5105105105105100",
-  "2223003122003222",
-  "378282246310005",
-  "371449635398431",
-  "6011111111111117",
-  "3530111333300000",
-] as const;
 const FIELD_TYPES = new Set<string>(CATALOG.map((entry) => entry.field));
-const SINGLE_LINE = /^[^\r\n\u0000-\u001f\u007f​-‏‪-‮⁦-⁩﻿]+$/;
-// Invisible and direction-changing characters (U+202E, zero-width spaces) are refused too: a
-// column name that reads one way and sorts or matches another hides what the column holds.
+// Reject control, zero-width, BOM, and bidirectional override characters in headers.
+const SINGLE_LINE =
+  /^[^\r\n\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+$/;
 const SPREADSHEET_FORMULA_PREFIX = new Set([
   "=",
   "+",
@@ -179,7 +169,7 @@ function generateValue(
   switch (type) {
     case "email":
       return formatValid
-        ? `user${row}@${pick(rng, EMAIL_DOMAINS)}`
+        ? `user${row}@${pick(rng, RFC2606_DOMAINS)}`
         : `test_${pad(row, 6)}@example.invalid`;
     case "sha256Email": {
       const reserved = getEntry(type).reserved;
@@ -222,12 +212,7 @@ function generateValue(
       return reserved.values[(row - 1) % reserved.values.length]!.digest;
     }
     case "ssn": {
-      // Never-issued under BOTH the SSA scheme and the IRS ITIN scheme (see catalog):
-      // a plausible-looking area in 001-899 (never 666, never the 9XX ITIN space),
-      // with group forced to "00" or serial forced to "0000" — components neither
-      // authority ever issues. Exactly three RNG draws, same as every prior release,
-      // so the shared seeded stream stays aligned and all other columns are
-      // byte-identical for a given seed.
+      // Three RNG draws keep the shared seeded stream aligned across columns.
       const areaDraw = intBetween(rng, 1, 898);
       const area = pad(areaDraw >= 666 ? areaDraw + 1 : areaDraw, 3);
       const marker = pick(rng, SSN_NEVER_ISSUED_MARKERS);

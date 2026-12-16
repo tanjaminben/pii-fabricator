@@ -1,5 +1,5 @@
 import { dirname, resolve } from "node:path";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
@@ -8,6 +8,64 @@ import { spawnSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const action = resolve(root, "action", "index.mjs");
+const distDir = resolve(root, "dist");
+const tscBin = resolve(root, "node_modules", "typescript", "bin", "tsc");
+
+const parityDir = mkdtempSync(join(tmpdir(), "safeseed-dist-parity-"));
+try {
+  const build = spawnSync(
+    process.execPath,
+    [
+      tscBin,
+      "-p",
+      resolve(root, "tsconfig.build.json"),
+      "--outDir",
+      parityDir,
+      "--newLine",
+      "lf",
+      "--declaration",
+      "false",
+      "--declarationMap",
+      "false",
+      "--sourceMap",
+      "false",
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (build.error) throw build.error;
+  if (build.status !== 0) {
+    process.stderr.write(`FAIL: tsc build check exited ${build.status}.\n${build.stdout ?? ""}${build.stderr ?? ""}`);
+    process.exit(1);
+  }
+  const bundledFiles = readdirSync(distDir).filter((name) => name.endsWith(".js")).sort();
+  const bundledSet = new Set(bundledFiles);
+  const queue = ["cli.js", "index.js"];
+  const visited = new Set();
+  while (queue.length > 0) {
+    const current = queue.pop();
+    if (!current || visited.has(current)) continue;
+    visited.add(current);
+    if (!bundledSet.has(current)) {
+      process.stderr.write(`FAIL: dist/${current} is required by the Action/root entrypoint but missing from dist/.\n`);
+      process.exit(1);
+    }
+    const sourceText = readFileSync(join(parityDir, current), "utf8");
+    for (const match of sourceText.matchAll(/from\s+["']\.\/([^"']+\.js)["']/g)) {
+      queue.push(match[1]);
+    }
+  }
+  for (const name of bundledFiles) {
+    const committed = readFileSync(join(distDir, name), "utf8");
+    const compiled = readFileSync(join(parityDir, name), "utf8");
+    if (committed !== compiled) {
+      process.stderr.write(`FAIL: dist/${name} is out of sync with src/${name.replace(/\.js$/, ".ts")}.\n`);
+      process.exit(1);
+    }
+  }
+  process.stdout.write(`PASS: bundled dist/*.js matches src/*.ts (${bundledFiles.length} files)\n`);
+} finally {
+  rmSync(parityDir, { recursive: true, force: true });
+}
 
 function runAction(inputs) {
   const env = { ...process.env, GITHUB_ACTIONS: "true", GITHUB_WORKSPACE: root };
@@ -91,4 +149,4 @@ try {
   rmSync(hostileDir, { recursive: true, force: true });
 }
 
-process.stdout.write("SafeSeed Action contract: 5/5 passed.\n");
+process.stdout.write("SafeSeed Action contract: 6/6 passed.\n");

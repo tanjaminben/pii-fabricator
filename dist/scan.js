@@ -1,12 +1,9 @@
 /**
- * `scan` — reverse mode. Point it at an *existing* CSV / seed file and tell it the
- * expected type of each column; it flags every value that is NOT in the reserved
- * range as a candidate piece of real PII.
+ * `scan` — inspect an existing CSV against declared column types and flag any cell
+ * value outside the catalog's reserved or designated test ranges as candidate PII.
  *
- * The panel called this the thing they'd deploy first: it addresses the prod dump
- * already sitting in staging, not just freshly generated data. It is a detector of
- * candidates, not a classifier — a finding means "this is not provably safe, look
- * at it", not "this is definitely a real person".
+ * Findings indicate values that are not provably test-safe under the configured
+ * catalog constraints, rather than positive proof of real personal data.
  */
 import { getEntry, isReserved } from "./catalog.js";
 import { parseCsv } from "./csv.js";
