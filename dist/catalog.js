@@ -1,13 +1,6 @@
 import { ipv4InCidr, ipv6InPrefix } from "./net.js";
-// 2.0.0: the ssn reserved range narrowed to exclude areas 900-999 (the IRS ITIN
-// space — real identifiers). SafeSeed 0.3 rejects older record contracts and asks
-// for regeneration rather than trusting stale catalog metadata.
-// 3.0.0: ranges are unchanged; tier names and claims were narrowed so the catalog
-// states what reserves/designates a value without claiming coincidence is impossible.
-// 4.0.0: practical sales/marketing fields add Ofcom drama phones, constrained
-// marketing URLs, obvious opaque IDs, and fixed SHA-256 allowlists derived from
-// catalog-constrained inputs. A derivation never turns the digest itself into a
-// reserved value; the field record carries that boundary explicitly.
+// Bump when reserved ranges, tier definitions, or derived allowlists change;
+// verification rejects records built against older catalog versions.
 export const CATALOG_VERSION = "4.0.0";
 // Tier-appropriate claim language deliberately avoids proof, impossibility, and
 // lifetime-policy language on every tier. The catalog describes the constraint it
@@ -20,7 +13,7 @@ const CLAIM_FAKE = "Structurally synthetic token; not derived from any real reco
 const CLAIM_HASHED_EMAIL = "SHA-256 digest of a catalog-listed email under an RFC 2606 reserved domain. The input reservation is the assurance source; the digest itself is neither reserved nor visibly distinguishable from a hash of real data. SafeSeed accepts only the published digest allowlist.";
 const CLAIM_HASHED_PHONE = "SHA-256 digest of a catalog-listed NANPA fictitious phone number normalized to E.164. The authority policy on the input is the assurance source; the digest itself is neither reserved nor visibly distinguishable from a hash of real data. SafeSeed accepts only the published digest allowlist.";
 const CLAIM_MARKETING_URL = "Canonical HTTPS URL on an RFC 2606 reserved host with deliberately obvious TEST_ attribution parameters. The host reservation and exact token pattern support the claim; an arbitrary URL on a reserved host is not accepted.";
-const RFC2606_DOMAINS = ["example.com", "example.net", "example.org"];
+export const RFC2606_DOMAINS = ["example.com", "example.net", "example.org"];
 const RFC2606_TLDS = ["test", "example", "invalid", "localhost"];
 const RFC5737_BLOCKS = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"];
 const RFC3849_BLOCKS = ["2001:db8::/32"];
@@ -32,7 +25,7 @@ export const CARD_TEST_SOURCES = [
     { label: 'Authorize.net test cards', url: 'https://developer.authorize.net/hello_world/testing_guide.html' },
 ];
 /** Payment-processor / sandbox test PANs (all Luhn-valid by design). */
-const CARD_TEST_NUMBERS = [
+export const CARD_TEST_NUMBERS = [
     "4242424242424242", // Visa (widely used sandbox)
     "4111111111111111", // Visa
     "4000056655665556", // Visa debit

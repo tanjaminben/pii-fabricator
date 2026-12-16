@@ -1,34 +1,19 @@
 /**
- * The reserved-range catalog — SafeSeed's reusable core IP.
+ * Reserved-range and test-designation catalog.
  *
- * Each entry maps a PII-shaped field type to a bounded test-data space, the source
- * for that constraint, its assurance tier, and the exact language allowed about
- * it. Generation, verification, and scanning all read from this one table, which
- * is what makes the promise auditable: review this
- * versioned catalog before release and whenever its sources change, then bind
- * each output to the catalog version and its tier-appropriate claims.
+ * Each entry maps a PII-shaped field type to a bounded test-data space, its primary
+ * citation, its assurance tier, and the claim language permitted for that tier.
+ * Generation, verification, and scanning all read from this table.
  *
- * Sourcing: the RFC 2606 / 5737 / 3849 reservations are confirmed against primary
- * sources. The SSN-shaped space uses components the SSA identifies as invalid
- * for SSNs: area 000, area 666, group 00, or serial 0000. The 900-999 area range
- * is deliberately NOT treated as reserved because it overlaps the IRS ITIN space
- * (9XX-XX-XXXX), which contains real, issued taxpayer identifiers, and the IRS has
- * expanded its ITIN group ranges over time.
- * The NANPA 555-0100..0199 fictitious block is well-established; its shipped
- * citation link is the NANPA homepage rather than a deep rule page.
+ * SSN values use components the SSA identifies as never-issued (area 000 or 666,
+ * group 00, or serial 0000). Areas 900-999 are excluded because they overlap the
+ * IRS ITIN namespace (9XX-XX-XXXX), which contains real taxpayer identifiers.
  */
 import type { FieldType, Tier } from "./types.js";
 import { ipv4InCidr, ipv6InPrefix } from "./net.js";
 
-// 2.0.0: the ssn reserved range narrowed to exclude areas 900-999 (the IRS ITIN
-// space — real identifiers). SafeSeed 0.3 rejects older record contracts and asks
-// for regeneration rather than trusting stale catalog metadata.
-// 3.0.0: ranges are unchanged; tier names and claims were narrowed so the catalog
-// states what reserves/designates a value without claiming coincidence is impossible.
-// 4.0.0: practical sales/marketing fields add Ofcom drama phones, constrained
-// marketing URLs, obvious opaque IDs, and fixed SHA-256 allowlists derived from
-// catalog-constrained inputs. A derivation never turns the digest itself into a
-// reserved value; the field record carries that boundary explicitly.
+// Bump when reserved ranges, tier definitions, or derived allowlists change;
+// verification rejects records built against older catalog versions.
 export const CATALOG_VERSION = "4.0.0";
 
 /** Inspectable, structured definition of a reserved space. Drives generation,
@@ -102,7 +87,7 @@ const CLAIM_HASHED_PHONE =
 const CLAIM_MARKETING_URL =
   "Canonical HTTPS URL on an RFC 2606 reserved host with deliberately obvious TEST_ attribution parameters. The host reservation and exact token pattern support the claim; an arbitrary URL on a reserved host is not accepted.";
 
-const RFC2606_DOMAINS = ["example.com", "example.net", "example.org"] as const;
+export const RFC2606_DOMAINS = ["example.com", "example.net", "example.org"] as const;
 const RFC2606_TLDS = ["test", "example", "invalid", "localhost"] as const;
 const RFC5737_BLOCKS = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"] as const;
 const RFC3849_BLOCKS = ["2001:db8::/32"] as const;
@@ -116,7 +101,7 @@ export const CARD_TEST_SOURCES = [
 ] as const;
 
 /** Payment-processor / sandbox test PANs (all Luhn-valid by design). */
-const CARD_TEST_NUMBERS = [
+export const CARD_TEST_NUMBERS = [
   "4242424242424242", // Visa (widely used sandbox)
   "4111111111111111", // Visa
   "4000056655665556", // Visa debit

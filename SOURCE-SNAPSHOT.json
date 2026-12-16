@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 11413,
-      "sha256": "1d19795042cda8ab01392fdbd5344fb2c39943a37ab7021fe9aa6f5ecd37b866"
+      "bytes": 13237,
+      "sha256": "e8e3c810f9b2637beed76bb3534960d5c5bd4bfaaa274737df4678c60fbd8494"
     },
     {
       "path": "SECURITY.md",
@@ -50,11 +50,6 @@
       "sha256": "139769873148140ad67f70a82222f16ddb0290a3fd4e2b1bc3641d396c35d8e0"
     },
     {
-      "path": "docs/images/banner.png",
-      "bytes": 1896461,
-      "sha256": "470042eb14b1aaf6dedfd81d88cf7343094f8dee5e08a99135891b44d03a199c"
-    },
-    {
       "path": "docs/images/buttons/LICENSE-Barlow.txt",
       "bytes": 4377,
       "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
@@ -73,11 +68,6 @@
       "path": "docs/images/buttons/mit-license.svg",
       "bytes": 4735,
       "sha256": "f7584070ae110a91d47a93dce0a7885a547e8d92a0771c800c43496b8aec0e62"
-    },
-    {
-      "path": "docs/images/buttons/test-data-generator.svg",
-      "bytes": 5046,
-      "sha256": "1a88ce1c694c07edcdb137b98b96983254c88bfba6793d55ee2bc0dd87def83d"
     },
     {
       "path": "docs/images/pii-fabricator.png",
@@ -131,8 +121,8 @@
     },
     {
       "path": "scripts/build-us-places.mjs",
-      "bytes": 3443,
-      "sha256": "11e0797842ff0aae738160514d6d85fb347624cd5cf61671a57fbdc4b9059aee"
+      "bytes": 3223,
+      "sha256": "b8eea07dd237c6b4009c906509b79d91b1437ba7b187d92be1245576209dcd56"
     },
     {
       "path": "scripts/regen-fixtures.mjs",
@@ -141,8 +131,8 @@
     },
     {
       "path": "scripts/test-action.mjs",
-      "bytes": 3677,
-      "sha256": "ba3be596cc6a4f66d4d6263584d95e707cb9f146c248dfca062d1387e4ef98b4"
+      "bytes": 5741,
+      "sha256": "350a85fd5adc6e9f1343d0cb794290a576330add21009e1a224844a491e15ac9"
     },
     {
       "path": "scripts/test-cli.mjs",
@@ -153,11 +143,6 @@
       "path": "scripts/verify-snapshot.mjs",
       "bytes": 1837,
       "sha256": "29e6e0ede5e61ce759e14831b486e62cd28d6308e83aff9140a460ad3c6ac009"
-    },
-    {
-      "path": "src/adversarial-bt97.test.ts",
-      "bytes": 2770,
-      "sha256": "1a7bb286e3d6a0b09386be46a9e39974d130488dbfee45d63ce0ca555c4acb6d"
     },
     {
       "path": "src/catalog.edge.test.ts",
@@ -171,8 +156,8 @@
     },
     {
       "path": "src/catalog.ts",
-      "bytes": 43956,
-      "sha256": "d8f5f37e1b76a14a287a5e15f74cc4c4675d99c8d95d959e2f6a4f91e9bff49d"
+      "bytes": 42802,
+      "sha256": "bb9c31c46e6915ba062a9f8e98d15ddd402f68e00e3da3586ffb092bd3f3a567"
     },
     {
       "path": "src/cli.ts",
@@ -181,8 +166,8 @@
     },
     {
       "path": "src/contact-config.ts",
-      "bytes": 35534,
-      "sha256": "0ceb03ccf8c461e516f563f33371e6d87d7f3c4ff6febf3228c1ee7604dd5716"
+      "bytes": 37871,
+      "sha256": "9313384d14ddf07d03c874fb8aec05664b904ec2f11e9d5febdea0cb6e465719"
     },
     {
       "path": "src/contacts.test.ts",
@@ -191,8 +176,13 @@
     },
     {
       "path": "src/contacts.ts",
-      "bytes": 17930,
-      "sha256": "98fe95ff8f9c02ee645fb5ba89229b90de7c423044bdb5aaed4eacbcf14ce849"
+      "bytes": 22194,
+      "sha256": "36dce79a206fef412e2e72d78e13c0c3c713e4b02b334d3fc054070261e6fe15"
+    },
+    {
+      "path": "src/contacts.uniqueness-bom.test.ts",
+      "bytes": 3409,
+      "sha256": "3e15d6f8378f9d2c6564a1ed515ad13c930f360f6666da15cb33d1caf67d1f85"
     },
     {
       "path": "src/csv.test.ts",
@@ -206,13 +196,13 @@
     },
     {
       "path": "src/extras.test.ts",
-      "bytes": 12118,
-      "sha256": "79ca7bc5a8eeb8ca84b3dbe39602f0c2373e65ccc8733d4f9a2c81d340123df5"
+      "bytes": 12159,
+      "sha256": "454e0b66064ad34645bc1752de570854903c5d82ea4766a2d216929e10fecda3"
     },
     {
       "path": "src/extras.ts",
-      "bytes": 9218,
-      "sha256": "b7c4c0dd2e6780d9f3aab12ab8e712106370c4f34114b546175ce7a5e33b1661"
+      "bytes": 11017,
+      "sha256": "9216fc50396d0343105f3e7e90256f98e8011869918312e7ac91b846de488dce"
     },
     {
       "path": "src/generate.test.ts",
@@ -221,8 +211,8 @@
     },
     {
       "path": "src/generate.ts",
-      "bytes": 11005,
-      "sha256": "4fa7a6f6114086b1fdf07e91df5bf04f1ff33f689669fd540a0cd67263d4a305"
+      "bytes": 9990,
+      "sha256": "0059d6a46ae04cf6e92748a977136077ade26610ccbe9a26c7829387d425ff0e"
     },
     {
       "path": "src/hash.ts",
@@ -271,13 +261,13 @@
     },
     {
       "path": "src/scan.test.ts",
-      "bytes": 7428,
-      "sha256": "7f7d89a3ffc518a058aa04731c8efda27ed3e927ad236d86bd33232dc683a619"
+      "bytes": 7431,
+      "sha256": "48f2f3da566de6d35235b719fc185dcd0665a02587e9fab4ebe36df42a029c98"
     },
     {
       "path": "src/scan.ts",
-      "bytes": 4291,
-      "sha256": "b586cd477cdb22b299706df9050d5ebb81f67c8a699f86b698e79ed7346ae76d"
+      "bytes": 4099,
+      "sha256": "6c06d8918a6772806b92336774a02244584d56a43fe0ee114c6559c063daccdb"
     },
     {
       "path": "src/scenarios-presets.test.ts",
@@ -296,8 +286,8 @@
     },
     {
       "path": "src/us-area-codes.ts",
-      "bytes": 2959,
-      "sha256": "f337baf22310c667587db73a83ee6e862c5c876513db9559e393d546dc171b28"
+      "bytes": 3026,
+      "sha256": "e4b7996a1690f58cf61d55c3f494906e39d11c1698a00db595006f4b2be4e12d"
     },
     {
       "path": "src/us-places.ts",

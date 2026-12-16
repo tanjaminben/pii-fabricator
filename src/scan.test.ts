@@ -138,7 +138,7 @@ describe("scan.reportsMissingNamedColumns", () => {
 
 describe("scan.matchesHeadersCaseInsensitively", () => {
   it("matches BOM-prefixed, padded, and case-variant headers to the named columns", () => {
-    const csv = ["﻿ Email ,PHONE", "reject-04@fixture.home.arpa,000-000-0000"].join("\n");
+    const csv = ["\uFEFF Email ,PHONE", "reject-04@fixture.home.arpa,000-000-0000"].join("\n");
     const result = scan({ csv, columns: COLUMNS });
     expect(result.missingColumns).toEqual([]);
     expect(result.duplicateColumns).toEqual([]);

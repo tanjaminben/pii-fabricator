@@ -68,6 +68,20 @@ Names are the weakest fake. Don't present a name with real-looking details, like
 
 The same text drives the hosted page: `CONTACT_FIELDS` and `ASSURANCE_LEVELS` in [`src/contact-config.ts`](src/contact-config.ts), checked against the catalog tiers in [`src/catalog.ts`](src/catalog.ts) by the tests.
 
+## Repository layout
+
+The codebase is organized into two entrypoints with zero production-data inputs:
+
+- **Interactive US contact generator (`safeseed/contacts`, `safeseed/contact-config`)**
+  - [`src/contact-config.ts`](src/contact-config.ts): field definitions, assurance levels, presets, scenarios, validation, and setup JSON serialization (no Faker import).
+  - [`src/contacts.ts`](src/contacts.ts): deterministic US contact, linked-table, CSV, and GeoJSON generation backed by isolated Faker streams per field family.
+  - [`src/extras.ts`](src/extras.ts), [`src/us-area-codes.ts`](src/us-area-codes.ts), [`src/us-places.ts`](src/us-places.ts): US postal centroids (GeoNames CC BY 4.0, generated via [`scripts/build-us-places.mjs`](scripts/build-us-places.mjs)), NANPA area codes, dates, amounts, and sales-funnel fields.
+- **Catalog generator, integrity record, and CI verifier (`safeseed`, CLI, GitHub Action)**
+  - [`src/catalog.ts`](src/catalog.ts) and [`src/types.ts`](src/types.ts): versioned reserved-range and test-designation catalog (`RFC 2606`, `RFC 5737`, `RFC 3849`, NANPA `555-01xx`, Ofcom drama numbers, SSA-invalid SSNs outside IRS `9XX` ITINs, processor test cards).
+  - [`src/generate.ts`](src/generate.ts) and [`src/presets.ts`](src/presets.ts): zero-dependency deterministic schema generator using `mulberry32` ([`src/rng.ts`](src/rng.ts)).
+  - [`src/record.ts`](src/record.ts), [`src/verify.ts`](src/verify.ts), [`src/scan.ts`](src/scan.ts): unsigned SHA-256 run records, strict or column-scoped CI verification, and reverse scanning of existing CSVs for out-of-range candidate PII.
+  - [`src/cli.ts`](src/cli.ts), [`dist/`](dist/), [`action/index.mjs`](action/index.mjs): command-line interface, precompiled zero-dependency runtime for the GitHub Action, and workflow-command quarantine wrapper.
+
 ## Run locally
 
 This repository contains the engine, tests, and command-line support. The engine build below does not include the hosted browser interface.

@@ -57,14 +57,62 @@ export interface ContactSettings {
  * plus "realistic" for generated names, which nothing reserves.
  */
 export type AssuranceLevel = 'standard-reserved' | 'authority-reserved' | 'test-designated' | 'obviously-fake' | 'realistic' | 'real-place' | 'made-up-value';
-export const ASSURANCE_LEVELS: ReadonlyArray<{ id: AssuranceLevel; rank: number; label: string; catalogTier: string; meaning: string }> = [
-    { id: 'standard-reserved', rank: 1, label: 'Reserved by a standard', catalogTier: 'protocol-reserved', meaning: 'An internet standard sets these values aside for examples and testing.' },
-    { id: 'authority-reserved', rank: 2, label: 'Set aside or never issued', catalogTier: 'authority-reserved', meaning: 'The body that issues these numbers sets this range aside or never issues it. That is a policy, so the range is rechecked when sources are reviewed.' },
-    { id: 'test-designated', rank: 3, label: 'Published test value', catalogTier: 'designated-test-only', meaning: 'Companies publish these for testing. They look valid on purpose.' },
-    { id: 'obviously-fake', rank: 4, label: 'Fake on sight', catalogTier: 'structurally-fake', meaning: 'Nothing reserves this kind of value, so it is made to look fake, with labels like TEST_ or Example Way.' },
-    { id: 'realistic', rank: 5, label: 'Realistic, not reserved', catalogTier: 'none', meaning: 'Nothing reserves names. They come from name lists, not real records, but a generated name can match a real person.' },
-    { id: 'real-place', rank: 6, label: 'Real place, not a person', catalogTier: 'none', meaning: 'Real cities, states and ZIP codes, so forms and maps work. Most are shared by many people, but together with a name, street and birth date they can narrow to one person.' },
-    { id: 'made-up-value', rank: 0, label: 'Made-up business value', catalogTier: 'none', meaning: 'Dates, amounts and statuses come from simple rules, not records. They are not personal on their own.' },
+export const ASSURANCE_LEVELS: ReadonlyArray<{
+    id: AssuranceLevel;
+    rank: number;
+    label: string;
+    catalogTier: string;
+    meaning: string;
+}> = [
+    {
+        id: 'standard-reserved',
+        rank: 1,
+        label: 'Reserved by a standard',
+        catalogTier: 'protocol-reserved',
+        meaning: 'An internet standard sets these values aside for examples and testing.',
+    },
+    {
+        id: 'authority-reserved',
+        rank: 2,
+        label: 'Set aside or never issued',
+        catalogTier: 'authority-reserved',
+        meaning: 'The body that issues these numbers sets this range aside or never issues it. That is a policy, so the range is rechecked when sources are reviewed.',
+    },
+    {
+        id: 'test-designated',
+        rank: 3,
+        label: 'Published test value',
+        catalogTier: 'designated-test-only',
+        meaning: 'Companies publish these for testing. They look valid on purpose.',
+    },
+    {
+        id: 'obviously-fake',
+        rank: 4,
+        label: 'Fake on sight',
+        catalogTier: 'structurally-fake',
+        meaning: 'Nothing reserves this kind of value, so it is made to look fake, with labels like TEST_ or Example Way.',
+    },
+    {
+        id: 'realistic',
+        rank: 5,
+        label: 'Realistic, not reserved',
+        catalogTier: 'none',
+        meaning: 'Nothing reserves names. They come from name lists, not real records, but a generated name can match a real person.',
+    },
+    {
+        id: 'real-place',
+        rank: 6,
+        label: 'Real place, not a person',
+        catalogTier: 'none',
+        meaning: 'Real cities, states and ZIP codes, so forms and maps work. Most are shared by many people, but together with a name, street and birth date they can narrow to one person.',
+    },
+    {
+        id: 'made-up-value',
+        rank: 0,
+        label: 'Made-up business value',
+        catalogTier: 'none',
+        meaning: 'Dates, amounts and statuses come from simple rules, not records. They are not personal on their own.',
+    },
 ];
 export interface FieldSource { label: string; url: string }
 export interface ContactFieldInfo {
@@ -170,22 +218,73 @@ export const MARKED_NAME_INFO: Readonly<Partial<Record<ContactType, Pick<Contact
     fullName: { how: 'The row’s first and last name, like Maria Ramos-Test.', why: 'The -Test ending marks the name as test data on sight.', caveat: 'Strict name checks may reject the hyphen, and a field that cuts names short drops the mark. Turn the option off when you need fully realistic names.' },
 };
 /** A field's level under the given settings: marked names move from realistic to fake on sight. */
-export function fieldLevel(type: ContactType, settings?: Pick<ContactSettings, 'nameStyle'> & { fields?: ReadonlyArray<Pick<ContactField, 'type'>> }): AssuranceLevel {
-    const info = CONTACT_FIELDS.find(f => f.type === type);
-    if (!info) throw new Error('Choose a supported field type.');
-    if (settings?.nameStyle !== 'marked' || !MARKED_NAME_INFO[type]) return info.level;
-    // The -Test mark sits on the last name. A first name in a table with no last or full name
-    // carries no mark, so it is still a realistic name (review, 2026-12-08).
-    if (type === 'firstName' && settings.fields && !settings.fields.some(f => f.type === 'lastName' || f.type === 'fullName')) return info.level;
+export function fieldLevel(
+    type: ContactType,
+    settings?: Pick<ContactSettings, 'nameStyle'> & { fields?: ReadonlyArray<Pick<ContactField, 'type'>> },
+): AssuranceLevel {
+    const fieldInfo = CONTACT_FIELDS.find(field => field.type === type);
+    if (!fieldInfo) throw new Error('Choose a supported field type.');
+    if (settings?.nameStyle !== 'marked' || !MARKED_NAME_INFO[type]) return fieldInfo.level;
+    // The -Test suffix sits on the last name; a standalone firstName column carries no visible mark.
+    if (
+        type === 'firstName' &&
+        settings.fields &&
+        !settings.fields.some(field => field.type === 'lastName' || field.type === 'fullName')
+    ) {
+        return fieldInfo.level;
+    }
     return 'obviously-fake';
 }
-export const CONTACT_SCENARIOS: ReadonlyArray<{ id: ContactScenario; label: string; description: string; needs: readonly ContactType[]; needsLabel: string }> = [
-    { id: 'everyday', label: 'Standard', description: 'Use the usual rules for each field. Only converted leads have a conversion date.', needs: [], needsLabel: '' },
-    { id: 'name-variations', label: 'Tricky names', description: 'Names with accents, apostrophes, hyphens and long spellings.', needs: ['firstName', 'lastName', 'fullName', 'email'], needsLabel: 'a name or email field' },
-    { id: 'missing-phone', label: 'Some phones blank', description: 'Every fifth phone is empty.', needs: ['phone'], needsLabel: 'a phone field' },
-    { id: 'missing-email', label: 'Some emails blank', description: 'Every fifth email is empty.', needs: ['email'], needsLabel: 'an email field' },
-    { id: 'repeat-people', label: 'Repeat people', description: 'Every tenth row repeats contact details only (name, email and phone). Birth dates, IDs and SSN test values can differ.', needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'], needsLabel: 'a name, email or phone field' },
-    { id: 'messy-typing', label: 'Messy typing', description: 'Every third row has extra spaces, odd capitals and mixed phone formats.', needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'], needsLabel: 'a name, email or phone field' },
+
+export const CONTACT_SCENARIOS: ReadonlyArray<{
+    id: ContactScenario;
+    label: string;
+    description: string;
+    needs: readonly ContactType[];
+    needsLabel: string;
+}> = [
+    {
+        id: 'everyday',
+        label: 'Standard',
+        description: 'Use the usual rules for each field. Only converted leads have a conversion date.',
+        needs: [],
+        needsLabel: '',
+    },
+    {
+        id: 'name-variations',
+        label: 'Tricky names',
+        description: 'Names with accents, apostrophes, hyphens and long spellings.',
+        needs: ['firstName', 'lastName', 'fullName', 'email'],
+        needsLabel: 'a name or email field',
+    },
+    {
+        id: 'missing-phone',
+        label: 'Some phones blank',
+        description: 'Every fifth phone is empty.',
+        needs: ['phone'],
+        needsLabel: 'a phone field',
+    },
+    {
+        id: 'missing-email',
+        label: 'Some emails blank',
+        description: 'Every fifth email is empty.',
+        needs: ['email'],
+        needsLabel: 'an email field',
+    },
+    {
+        id: 'repeat-people',
+        label: 'Repeat people',
+        description: 'Every tenth row repeats contact details only (name, email and phone). Birth dates, IDs and SSN test values can differ.',
+        needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'],
+        needsLabel: 'a name, email or phone field',
+    },
+    {
+        id: 'messy-typing',
+        label: 'Messy typing',
+        description: 'Every third row has extra spaces, odd capitals and mixed phone formats.',
+        needs: ['firstName', 'lastName', 'fullName', 'email', 'phone'],
+        needsLabel: 'a name, email or phone field',
+    },
 ];
 const field = (name: string, type: ContactType): ContactField => ({ id: name, name, type });
 export const CONTACT_PRESETS: ReadonlyArray<{ id: string; label: string; audience: string; description: string; fields: ContactField[]; related?: RelatedTable }> = [
@@ -204,107 +303,203 @@ export const CONTACT_PRESETS: ReadonlyArray<{ id: string; label: string; audienc
 ];
 /** A preset's linked table, copied, or undefined. */
 export function presetRelated(id: string): RelatedTable | undefined {
-    const p = CONTACT_PRESETS.find(p => p.id === id);
-    return p?.related ? structuredClone(p.related) : undefined;
+    const preset = CONTACT_PRESETS.find(candidate => candidate.id === id);
+    return preset?.related ? structuredClone(preset.related) : undefined;
 }
-/** The scenario's required fields are present, or it needs none. */
+
+/** True when the scenario's required fields are present, or it needs none. */
 export function scenarioAvailable(scenario: ContactScenario, fields: readonly ContactField[]): boolean {
-    const s = CONTACT_SCENARIOS.find(x => x.id === scenario);
-    return !!s && (!s.needs.length || fields.some(f => s.needs.includes(f.type)));
+    const entry = CONTACT_SCENARIOS.find(candidate => candidate.id === scenario);
+    return !!entry && (!entry.needs.length || fields.some(field => entry.needs.includes(field.type)));
 }
+
 export function contactFieldsFromPreset(id: string): ContactField[] {
-    const p = CONTACT_PRESETS.find(p => p.id === id);
-    if (!p)
+    const preset = CONTACT_PRESETS.find(candidate => candidate.id === id);
+    if (!preset) {
         throw new Error('Choose a supported preset.');
-    return p.fields.map(f => ({ ...f }));
+    }
+    return preset.fields.map(field => ({ ...field }));
 }
+
+const ALLOWED_FIELD_KEYS = new Set(['id', 'name', 'type']);
+const ALLOWED_SETTINGS_KEYS = new Set([
+    'fields',
+    'rows',
+    'seed',
+    'scenario',
+    'nameStyle',
+    'referenceDate',
+    'related',
+]);
+const ALLOWED_RELATED_KEYS = new Set(['name', 'maxPerParent', 'fields']);
+const ALLOWED_SETUP_KEYS = new Set(['format', 'version', 'providerVersion', 'rulesVersion', 'settings']);
+
 function checkFieldList(fields: unknown, max: number, label: string): asserts fields is ContactField[] {
-    if (!Array.isArray(fields) || fields.length < 1 || fields.length > max)
+    if (!Array.isArray(fields) || fields.length < 1 || fields.length > max) {
         throw new Error(`Choose between 1 and ${max} fields${label}.`);
-    const names = new Set(), ids = new Set();
-    for (const f of fields as ContactField[]) {
-        if (!f || typeof f !== 'object' || Array.isArray(f) || Object.keys(f).some(k => !['id', 'name', 'type'].includes(k)))
+    }
+    const names = new Set<string>();
+    const ids = new Set<string>();
+    for (const entry of fields as ContactField[]) {
+        if (
+            !entry ||
+            typeof entry !== 'object' ||
+            Array.isArray(entry) ||
+            Object.keys(entry).some(key => !ALLOWED_FIELD_KEYS.has(key))
+        ) {
             throw new Error('Each field needs a name and supported type.');
-        if (!isSafeColumnName(f.name) || names.has(f.name))
+        }
+        if (!isSafeColumnName(entry.name) || names.has(entry.name)) {
             throw new Error(`Use unique, single-line column names without a formula prefix${label}.`);
-        if (typeof f.id !== 'string' || !/^\w{1,64}$/.test(f.id) || ids.has(f.id))
+        }
+        if (typeof entry.id !== 'string' || !/^\w{1,64}$/.test(entry.id) || ids.has(entry.id)) {
             throw new Error('These settings contain an invalid field identifier.');
-        if (!CONTACT_FIELDS.some(x => x.type === f.type))
+        }
+        if (!CONTACT_FIELDS.some(candidate => candidate.type === entry.type)) {
             throw new Error('These settings contain an unsupported field type.');
-        names.add(f.name);
-        ids.add(f.id);
+        }
+        names.add(entry.name);
+        ids.add(entry.id);
     }
 }
-/** The main table's field a linked table points back to: its first ID field. */
+
+/** First ID field in the main table that a linked table can reference. */
 export function parentKeyField(fields: readonly ContactField[]): ContactField | undefined {
-    return fields.find(f => KEY_TYPES.includes(f.type));
+    return fields.find(field => KEY_TYPES.includes(field.type));
 }
-/** A valid calendar day written YYYY-MM-DD between 1950 and 2100. */
+
+/** Valid calendar day written YYYY-MM-DD between 1950 and 2100. */
 export function isReferenceDate(value: unknown): value is string {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const d = new Date(value + 'T00:00:00Z');
-    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value && d.getUTCFullYear() >= 1950 && d.getUTCFullYear() <= 2100;
+    const date = new Date(value + 'T00:00:00Z');
+    return (
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value &&
+        date.getUTCFullYear() >= 1950 &&
+        date.getUTCFullYear() <= 2100
+    );
 }
+
 export function assertContactSettings(value: unknown): asserts value is ContactSettings {
-    if (!value || typeof value !== 'object' || Array.isArray(value))
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
         throw new Error('Choose valid sample settings.');
-    const s = value as ContactSettings;
-    if (Object.keys(s).some(k => !['fields', 'rows', 'seed', 'scenario', 'nameStyle', 'referenceDate', 'related'].includes(k)))
-        throw new Error('These settings contain unsupported options.');
-    if (!Number.isSafeInteger(s.rows) || s.rows < 1 || s.rows > MAX_CONTACT_ROWS)
-        throw new Error('Rows must be a whole number from 1 to 10,000.');
-    if (!Number.isSafeInteger(s.seed) || s.seed < 0 || s.seed > MAX_CONTACT_SEED)
-        throw new Error('Seed must be a whole number from 0 to 4,294,967,295.');
-    if (!CONTACT_SCENARIOS.some(x => x.id === s.scenario))
-        throw new Error('Choose a supported scenario.');
-    if (s.nameStyle !== undefined && s.nameStyle !== 'realistic' && s.nameStyle !== 'marked')
-        throw new Error('Choose realistic or marked names.');
-    if (s.referenceDate !== undefined && !isReferenceDate(s.referenceDate))
-        throw new Error('Use a reference date written YYYY-MM-DD, between 1950 and 2100.');
-    checkFieldList(s.fields, MAX_CONTACT_FIELDS, '');
-    const r = s.related;
-    if (r !== undefined) {
-        if (!r || typeof r !== 'object' || Array.isArray(r) || Object.keys(r).some(k => !['name', 'maxPerParent', 'fields'].includes(k)))
-            throw new Error('These settings contain an invalid linked table.');
-        if (typeof r.name !== 'string' || !/^[A-Za-z][\w-]{0,39}$/.test(r.name))
-            throw new Error('Name the linked table with letters, numbers, - or _, starting with a letter, up to 40 characters.');
-        if (!Number.isSafeInteger(r.maxPerParent) || r.maxPerParent < 1 || r.maxPerParent > MAX_RELATED_PER_PARENT)
-            throw new Error(`Linked rows per main row must be a whole number from 1 to ${MAX_RELATED_PER_PARENT}.`);
-        checkFieldList(r.fields, MAX_RELATED_FIELDS, ' in the linked table');
-        const key = parentKeyField(s.fields);
-        if (!key)
-            throw new Error('Add an ID field (Contact ID, Account ID or Business ID) to the main table so linked rows can point to it.');
-        if (r.fields.some(f => f.name === key.name))
-            throw new Error(`The linked table already gets a ${key.name} column that points back to the main table. Rename its field.`);
     }
-    const limit = contactRowLimit(s.fields.length, r ? { maxPerParent: r.maxPerParent, fieldCount: r.fields.length } : undefined);
-    if (s.rows > limit)
-        throw new Error(`With these fields${r ? ' and linked rows' : ''}, choose up to ${limit.toLocaleString('en-US')} rows. Samples are limited to 100,000 values.`);
-    if (!scenarioAvailable(s.scenario, s.fields)) {
-        const sc = CONTACT_SCENARIOS.find(x => x.id === s.scenario)!;
-        throw new Error(`Add ${sc.needsLabel} to use ${sc.label}.`);
+    const settings = value as ContactSettings;
+    if (Object.keys(settings).some(key => !ALLOWED_SETTINGS_KEYS.has(key))) {
+        throw new Error('These settings contain unsupported options.');
+    }
+    if (!Number.isSafeInteger(settings.rows) || settings.rows < 1 || settings.rows > MAX_CONTACT_ROWS) {
+        throw new Error('Rows must be a whole number from 1 to 10,000.');
+    }
+    if (!Number.isSafeInteger(settings.seed) || settings.seed < 0 || settings.seed > MAX_CONTACT_SEED) {
+        throw new Error('Seed must be a whole number from 0 to 4,294,967,295.');
+    }
+    if (!CONTACT_SCENARIOS.some(candidate => candidate.id === settings.scenario)) {
+        throw new Error('Choose a supported scenario.');
+    }
+    if (
+        settings.nameStyle !== undefined &&
+        settings.nameStyle !== 'realistic' &&
+        settings.nameStyle !== 'marked'
+    ) {
+        throw new Error('Choose realistic or marked names.');
+    }
+    if (settings.referenceDate !== undefined && !isReferenceDate(settings.referenceDate)) {
+        throw new Error('Use a reference date written YYYY-MM-DD, between 1950 and 2100.');
+    }
+    checkFieldList(settings.fields, MAX_CONTACT_FIELDS, '');
+
+    const related = settings.related;
+    if (related !== undefined) {
+        if (
+            !related ||
+            typeof related !== 'object' ||
+            Array.isArray(related) ||
+            Object.keys(related).some(key => !ALLOWED_RELATED_KEYS.has(key))
+        ) {
+            throw new Error('These settings contain an invalid linked table.');
+        }
+        if (typeof related.name !== 'string' || !/^[A-Za-z][\w-]{0,39}$/.test(related.name)) {
+            throw new Error(
+                'Name the linked table with letters, numbers, - or _, starting with a letter, up to 40 characters.',
+            );
+        }
+        if (
+            !Number.isSafeInteger(related.maxPerParent) ||
+            related.maxPerParent < 1 ||
+            related.maxPerParent > MAX_RELATED_PER_PARENT
+        ) {
+            throw new Error(`Linked rows per main row must be a whole number from 1 to ${MAX_RELATED_PER_PARENT}.`);
+        }
+        checkFieldList(related.fields, MAX_RELATED_FIELDS, ' in the linked table');
+        const key = parentKeyField(settings.fields);
+        if (!key) {
+            throw new Error(
+                'Add an ID field (Contact ID, Account ID or Business ID) to the main table so linked rows can point to it.',
+            );
+        }
+        if (related.fields.some(field => field.name === key.name)) {
+            throw new Error(
+                `The linked table already gets a ${key.name} column that points back to the main table. Rename its field.`,
+            );
+        }
+    }
+
+    const limit = contactRowLimit(
+        settings.fields.length,
+        related ? { maxPerParent: related.maxPerParent, fieldCount: related.fields.length } : undefined,
+    );
+    if (settings.rows > limit) {
+        throw new Error(
+            `With these fields${related ? ' and linked rows' : ''}, choose up to ${limit.toLocaleString('en-US')} rows. Samples are limited to 100,000 values.`,
+        );
+    }
+    if (!scenarioAvailable(settings.scenario, settings.fields)) {
+        const scenario = CONTACT_SCENARIOS.find(candidate => candidate.id === settings.scenario)!;
+        throw new Error(`Add ${scenario.needsLabel} to use ${scenario.label}.`);
     }
 }
+
 export function saveContactSetup(settings: ContactSettings): string {
     assertContactSettings(settings);
-    return JSON.stringify({ format: 'safeseed-setup', version: 1, providerVersion: CONTACT_PROVIDER_VERSION, rulesVersion: CONTACT_RULES_VERSION, settings }, null, 2) + '\n';
+    return (
+        JSON.stringify(
+            {
+                format: 'safeseed-setup',
+                version: 1,
+                providerVersion: CONTACT_PROVIDER_VERSION,
+                rulesVersion: CONTACT_RULES_VERSION,
+                settings,
+            },
+            null,
+            2,
+        ) + '\n'
+    );
 }
+
 export function loadContactSetup(input: string): ContactSettings {
-    if (input.length > 262144)
+    if (input.length > 262144) {
         throw new Error('Choose a SafeSeed setup file smaller than 256 KB.');
-    let s;
-    try {
-        s = JSON.parse(input);
     }
-    catch {
+    let parsed: Record<string, unknown>;
+    try {
+        parsed = JSON.parse(input);
+    } catch {
         throw new Error('Choose a valid SafeSeed setup JSON file.');
     }
-    if (!s || typeof s !== 'object' || Array.isArray(s) || s.format !== 'safeseed-setup')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed.format !== 'safeseed-setup') {
         throw new Error('Choose a saved SafeSeed setup.');
-    if (s.version !== 1 || s.providerVersion !== CONTACT_PROVIDER_VERSION || !COMPATIBLE_CONTACT_RULES_VERSIONS.includes(s.rulesVersion))
+    }
+    if (
+        parsed.version !== 1 ||
+        parsed.providerVersion !== CONTACT_PROVIDER_VERSION ||
+        !COMPATIBLE_CONTACT_RULES_VERSIONS.includes(parsed.rulesVersion as string)
+    ) {
         throw new Error('This setup uses a different generator version. Save a new setup with this version.');
-    if (Object.keys(s).some(k => !['format', 'version', 'providerVersion', 'rulesVersion', 'settings'].includes(k)))
+    }
+    if (Object.keys(parsed).some(key => !ALLOWED_SETUP_KEYS.has(key))) {
         throw new Error('This setup contains unsupported data.');
-    assertContactSettings(s.settings);
-    return structuredClone(s.settings);
+    }
+    assertContactSettings(parsed.settings);
+    return structuredClone(parsed.settings);
 }
